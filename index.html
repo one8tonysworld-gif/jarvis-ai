@@ -63,40 +63,115 @@ footer{text-align:center;color:#54758b;font-size:9px;letter-spacing:1.5px;margin
 <footer>PROTOTYPE 0.1 · LOCAL COMMAND MODE · AI CONNECTION COMING NEXT</footer>
 </main>
 <script>
-const replyEl=document.getElementById('reply'), statusEl=document.getElementById('status');
-const input=document.getElementById('command'), mic=document.getElementById('mic'), core=document.getElementById('core'), hint=document.getElementById('hint');
-function speak(text){
-  if(!('speechSynthesis' in window)) return;
+const API_URL = "https://jarvis-ai-backend.one8tonysworld.workers.dev";
+
+const replyEl = document.getElementById("reply");
+const statusEl = document.getElementById("status");
+const input = document.getElementById("command");
+const mic = document.getElementById("mic");
+const core = document.getElementById("core");
+const hint = document.getElementById("hint");
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text); u.rate=1; u.pitch=0.92; u.lang='en-IN';
-  window.speechSynthesis.speak(u);
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 1;
+  utterance.pitch = 0.92;
+  utterance.lang = "en-IN";
+  window.speechSynthesis.speak(utterance);
 }
-function respond(command){
-  const c=command.toLowerCase().trim(); let answer;
-  if(!c) return;
-  if(/hello|hi jarvis|hey jarvis/.test(c)) answer="Hello. I am online and ready to assist you.";
-  else if(/time/.test(c)) answer="The current time is "+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+".";
-  else if(/date|today/.test(c)) answer="Today is "+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+".";
-  else if(/your name|who are you/.test(c)) answer="I am JARVIS, your personal assistant prototype. My capabilities will grow as we build.";
-  else if(/what can you do|help|commands/.test(c)) answer="For now, I can greet you, tell you the time and date, and explain this prototype. A connected AI brain is our next upgrade.";
-  else if(/thank/.test(c)) answer="You're welcome. Always ready to help.";
-  else answer="I heard your command: "+command+". My AI brain is not connected yet. We will add that in the next stage.";
-  replyEl.textContent=answer; statusEl.textContent='SYSTEM ONLINE · RESPONSE READY'; speak(answer);
+
+async function respond(command) {
+  if (!command.trim()) return;
+
+  replyEl.textContent = "Processing your request...";
+  statusEl.textContent = "JARVIS · THINKING";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: command })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI request failed");
+    }
+
+    const answer = data.reply || "I couldn't generate a response.";
+    replyEl.textContent = answer;
+    statusEl.textContent = "SYSTEM ONLINE · RESPONSE READY";
+    speak(answer);
+
+  } catch (error) {
+    replyEl.textContent = "Connection issue: " + error.message;
+    statusEl.textContent = "CONNECTION ERROR";
+  }
 }
-document.getElementById('send').addEventListener('click',()=>{respond(input.value);input.value='';});
-input.addEventListener('keydown',e=>{if(e.key==='Enter'){respond(input.value);input.value='';}});
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SpeechRecognition){
-  const recognition=new SpeechRecognition(); recognition.lang='en-IN'; recognition.interimResults=false; recognition.maxAlternatives=1;
-  recognition.onstart=()=>{mic.classList.add('listening');core.classList.add('listening');statusEl.textContent='LISTENING · SPEAK NOW';hint.textContent='Listening… speak clearly.';};
-  recognition.onresult=e=>{const words=e.results[0][0].transcript;input.value=words;respond(words);};
-  recognition.onerror=e=>{replyEl.textContent='Voice input issue: '+e.error+'. You can still type commands.';statusEl.textContent='VOICE INPUT UNAVAILABLE';};
-  recognition.onend=()=>{mic.classList.remove('listening');core.classList.remove('listening');hint.innerHTML='Tap the microphone and speak, or type a command above.<br>Voice recognition depends on browser support and microphone permission.';if(statusEl.textContent.startsWith('LISTENING'))statusEl.textContent='SYSTEM ONLINE · READY';};
-  mic.addEventListener('click',()=>{try{recognition.start();}catch(e){replyEl.textContent='Voice input is already starting. Please wait a moment.';}});
-}else{
-  mic.disabled=true;mic.style.opacity='.45';
-  mic.addEventListener('click',()=>{});
-  hint.textContent='This browser does not support speech recognition. Typing and spoken replies may still work; try a supported browser for voice input.';
+
+document.getElementById("send").addEventListener("click", () => {
+  const message = input.value.trim();
+  if (!message) return;
+  input.value = "";
+  respond(message);
+});
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    const message = input.value.trim();
+    if (!message) return;
+    input.value = "";
+    respond(message);
+  }
+});
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    mic.classList.add("listening");
+    core.classList.add("listening");
+    statusEl.textContent = "LISTENING · SPEAK NOW";
+    hint.textContent = "Listening...";
+  };
+
+  recognition.onresult = event => {
+    const words = event.results[0][0].transcript;
+    input.value = words;
+    respond(words);
+  };
+
+  recognition.onerror = event => {
+    replyEl.textContent = "Voice issue: " + event.error;
+    statusEl.textContent = "VOICE INPUT ERROR";
+  };
+
+  recognition.onend = () => {
+    mic.classList.remove("listening");
+    core.classList.remove("listening");
+    hint.textContent = "Tap the microphone and speak, or type a command.";
+  };
+
+  mic.addEventListener("click", () => {
+    try {
+      recognition.start();
+    } catch (error) {
+      replyEl.textContent = "Please wait and try again.";
+    }
+  });
+
+} else {
+  mic.disabled = true;
+  hint.textContent = "Voice recognition is not supported in this browser.";
 }
 </script>
 </body>
