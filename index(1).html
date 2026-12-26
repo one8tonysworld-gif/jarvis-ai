@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#050b16">
+<title>J.A.R.V.I.S. — Prototype 0.1</title>
+<style>
+:root{--cyan:#56e6ff;--blue:#168dff;--bg:#050b16;--panel:#0a1728;--muted:#8ca9bd}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#102b45 0%,#071321 42%,#030711 100%);color:#eafaff;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center}
+.app{width:min(100%,560px);min-height:100vh;padding:22px 18px 28px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #21415b;padding-bottom:15px}
+.brand{letter-spacing:4px;font-size:17px;font-weight:700;color:var(--cyan)}
+.version{font-size:10px;color:var(--muted);letter-spacing:1.5px}
+.status{display:flex;align-items:center;gap:7px;color:#91e9f8;font-size:11px;letter-spacing:1.5px;margin-top:18px}
+.dot{width:7px;height:7px;border-radius:50%;background:#50edc0;box-shadow:0 0 12px #50edc0}
+.core-wrap{display:flex;justify-content:center;align-items:center;flex:1;min-height:285px}
+.core{width:220px;height:220px;border-radius:50%;position:relative;display:grid;place-items:center}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;inset:0;border:1px solid #48dfff66;box-shadow:0 0 22px #168dff25,inset 0 0 24px #168dff22}
+.core:before{inset:12px;border-style:dashed;animation:spin 24s linear infinite}
+.core:after{inset:27px;border-color:#168dff99;animation:spin 15s linear infinite reverse}
+.arc{position:absolute;inset:42px;border-radius:50%;border:2px solid transparent;border-top-color:var(--cyan);border-bottom-color:#168dff;animation:spin 5s linear infinite}
+.orb{width:105px;height:105px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8fbff 0%,#56e6ff 9%,#168dff 35%,#092e58 68%,#061324 100%);box-shadow:0 0 24px #42dfff,0 0 65px #168dff88,inset -10px -12px 25px #020916;animation:pulse 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 35px #42dfff,0 0 85px #168dffbb}}
+.core.listening .orb{background:radial-gradient(circle at 35% 30%,#fff 0%,#b8fff7 9%,#22e6c4 35%,#075c68 72%,#061324 100%);box-shadow:0 0 35px #22e6c4,0 0 90px #22e6c477}
+h1{text-align:center;font-size:24px;letter-spacing:5px;font-weight:400;margin:0}
+.sub{text-align:center;color:var(--muted);font-size:11px;letter-spacing:2px;margin:9px 0 22px}
+.panel{background:linear-gradient(145deg,#0b1c2d,#07111f);border:1px solid #1b4963;border-radius:15px;padding:15px;box-shadow:0 12px 35px #0005}
+.panel-title{font-size:10px;letter-spacing:2px;color:#77cfe3;margin-bottom:10px}
+.reply{font-size:14px;line-height:1.55;min-height:45px;color:#e4f7ff;white-space:pre-wrap}
+.controls{display:flex;gap:9px;margin-top:13px}
+input{min-width:0;flex:1;background:#030b15;border:1px solid #21445d;border-radius:10px;padding:13px;color:white;font-size:14px;outline:none}
+input:focus{border-color:var(--cyan)}
+button{border:1px solid #3ac9ee;background:linear-gradient(135deg,#0e638d,#123d72);color:white;border-radius:10px;padding:0 16px;font-weight:700;cursor:pointer}
+button:active{transform:scale(.97)}
+.microw{display:flex;justify-content:center;margin:16px 0 12px}
+.mic{width:68px;height:68px;border-radius:50%;padding:0;font-size:25px;box-shadow:0 0 22px #168dff55}
+.mic.listening{background:linear-gradient(135deg,#087b70,#064b57);border-color:#45f2d2;box-shadow:0 0 25px #22e6c477}
+.hint{text-align:center;font-size:11px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#54758b;font-size:9px;letter-spacing:1.5px;margin-top:24px}
+@media(max-height:720px){.core-wrap{min-height:220px}.core{width:180px;height:180px}.orb{width:85px;height:85px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand">J.A.R.V.I.S.</div><div class="version">PERSONAL AI · V0.1</div></header>
+<div class="status"><span class="dot"></span><span id="status">SYSTEM ONLINE · READY</span></div>
+<section class="core-wrap"><div class="core" id="core"><div class="arc"></div><div class="orb"></div></div></section>
+<h1>HOW MAY I HELP?</h1>
+<div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<section class="panel">
+<div class="panel-title">JARVIS RESPONSE</div>
+<div class="reply" id="reply">Good evening. JARVIS prototype is online. Give me a command to begin.</div>
+<div class="controls">
+<input id="command" type="text" placeholder="Type a command…" autocomplete="off">
+<button id="send">SEND</button>
+</div>
+</section>
+<div class="microw"><button class="mic" id="mic" aria-label="Start voice input">🎙</button></div>
+<div class="hint" id="hint">Tap the microphone and speak, or type a command above.<br>Voice recognition depends on browser support and microphone permission.</div>
+<footer>PROTOTYPE 0.1 · LOCAL COMMAND MODE · AI CONNECTION COMING NEXT</footer>
+</main>
+<script>
+const replyEl=document.getElementById('reply'), statusEl=document.getElementById('status');
+const input=document.getElementById('command'), mic=document.getElementById('mic'), core=document.getElementById('core'), hint=document.getElementById('hint');
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text); u.rate=1; u.pitch=0.92; u.lang='en-IN';
+  window.speechSynthesis.speak(u);
+}
+function respond(command){
+  const c=command.toLowerCase().trim(); let answer;
+  if(!c) return;
+  if(/hello|hi jarvis|hey jarvis/.test(c)) answer="Hello. I am online and ready to assist you.";
+  else if(/time/.test(c)) answer="The current time is "+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+".";
+  else if(/date|today/.test(c)) answer="Today is "+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+".";
+  else if(/your name|who are you/.test(c)) answer="I am JARVIS, your personal assistant prototype. My capabilities will grow as we build.";
+  else if(/what can you do|help|commands/.test(c)) answer="For now, I can greet you, tell you the time and date, and explain this prototype. A connected AI brain is our next upgrade.";
+  else if(/thank/.test(c)) answer="You're welcome. Always ready to help.";
+  else answer="I heard your command: "+command+". My AI brain is not connected yet. We will add that in the next stage.";
+  replyEl.textContent=answer; statusEl.textContent='SYSTEM ONLINE · RESPONSE READY'; speak(answer);
+}
+document.getElementById('send').addEventListener('click',()=>{respond(input.value);input.value='';});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'){respond(input.value);input.value='';}});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+  const recognition=new SpeechRecognition(); recognition.lang='en-IN'; recognition.interimResults=false; recognition.maxAlternatives=1;
+  recognition.onstart=()=>{mic.classList.add('listening');core.classList.add('listening');statusEl.textContent='LISTENING · SPEAK NOW';hint.textContent='Listening… speak clearly.';};
+  recognition.onresult=e=>{const words=e.results[0][0].transcript;input.value=words;respond(words);};
+  recognition.onerror=e=>{replyEl.textContent='Voice input issue: '+e.error+'. You can still type commands.';statusEl.textContent='VOICE INPUT UNAVAILABLE';};
+  recognition.onend=()=>{mic.classList.remove('listening');core.classList.remove('listening');hint.innerHTML='Tap the microphone and speak, or type a command above.<br>Voice recognition depends on browser support and microphone permission.';if(statusEl.textContent.startsWith('LISTENING'))statusEl.textContent='SYSTEM ONLINE · READY';};
+  mic.addEventListener('click',()=>{try{recognition.start();}catch(e){replyEl.textContent='Voice input is already starting. Please wait a moment.';}});
+}else{
+  mic.disabled=true;mic.style.opacity='.45';
+  mic.addEventListener('click',()=>{});
+  hint.textContent='This browser does not support speech recognition. Typing and spoken replies may still work; try a supported browser for voice input.';
+}
+</script>
+</body>
+</html>
