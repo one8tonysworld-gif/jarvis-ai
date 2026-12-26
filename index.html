@@ -107,8 +107,9 @@ async function respond(command) {
     speak(answer);
 
   } catch (error) {
-    replyEl.textContent = "Connection issue: " + error.message;
-    statusEl.textContent = "CONNECTION ERROR";
+  replyEl.textContent = "Connection issue: " + error.message;
+  statusEl.textContent = "CONNECTION ERROR";
+  console.error("JARVIS error:", error);
   }
 }
 
